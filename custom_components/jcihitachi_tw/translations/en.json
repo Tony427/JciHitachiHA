@@ -43,7 +43,7 @@
         },
         "light": {
             "panel_led": {
-                "name": "panel LED"
+                "name": "Panel LED"
             }
         },
         "number": {
