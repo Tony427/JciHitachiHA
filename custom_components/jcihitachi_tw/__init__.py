@@ -27,7 +27,7 @@ from .const import (API, CONF_DEVICES, CONF_EMAIL, CONF_PASSWORD, CONF_RETRY, SU
                     UPDATED_DATA)
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = ["binary_sensor", "climate", "fan", "humidifier", "select", "sensor", "switch", "light"]
+PLATFORMS = ["binary_sensor", "climate", "fan", "humidifier", "number", "select", "sensor", "switch", "light"]
 DATA_UPDATE_INTERVAL = timedelta(seconds=30)
 # Margin per MQTT phase and for the whole poll, on top of the library's MQTT timeout.
 PHASE_MARGIN = 2
