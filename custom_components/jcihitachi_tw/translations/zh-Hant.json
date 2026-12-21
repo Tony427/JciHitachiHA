@@ -58,6 +58,11 @@
                 "name": "顯示器亮度"
             }
         },
+        "number": {
+            "sleep_duration": {
+                "name": "舒眠時長"
+            }
+        },
         "select": {
             "month_selector": {
                 "name": "選擇月份"
@@ -115,6 +120,9 @@
             },
             "freeze_clean": {
                 "name": "凍結洗淨"
+            },
+            "sleep_mode": {
+                "name": "舒眠"
             }
         }
     },

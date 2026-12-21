@@ -58,6 +58,11 @@
                 "name": "Panel LED"
             }
         },
+        "number": {
+            "sleep_duration": {
+                "name": "Sleep Duration"
+            }
+        },
         "select": {
             "month_selector": {
                 "name": "Month Selector"
@@ -115,6 +120,9 @@
             },
             "freeze_clean": {
                 "name": "Freeze Clean"
+            },
+            "sleep_mode": {
+                "name": "Sleep Mode"
             }
         }
     },
