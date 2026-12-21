@@ -58,8 +58,12 @@ class JciHitachiACSleepDurationNumberEntity(JciHitachiEntity, NumberEntity):
 
     @property
     def native_max_value(self):
-        """Return the maximum duration supported by the device."""
-        return self._max_minutes // 60
+        """Return the maximum duration supported by the device, never below the minimum.
+
+        A device whose support code reports less than an hour still gets a 1 h maximum;
+        the value sent is then cut to what the device reports (see set_native_value).
+        """
+        return max(1, self._max_minutes // 60)
 
     @property
     def native_step(self):
@@ -73,5 +77,6 @@ class JciHitachiACSleepDurationNumberEntity(JciHitachiEntity, NumberEntity):
     def set_native_value(self, value):
         """Start sleep mode counting down for the given hours."""
         _LOGGER.debug(f"Set {self.name} to {value} hour(s)")
-        self.put_queue(status_name="sleep_timer", status_value=int(value) * 60)
+        minutes = min(int(value) * 60, self._max_minutes)
+        self.put_queue(status_name="sleep_timer", status_value=minutes)
         self.update()

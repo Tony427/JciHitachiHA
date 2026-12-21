@@ -269,7 +269,7 @@ class JciHitachiACSleepModeSwitchEntity(JciHitachiEntity, SwitchEntity):
     def unique_id(self):
         return f"{self._thing.gateway_mac_address}_sleep_mode_switch"
 
-    def turn_on(self):
+    def turn_on(self, **kwargs):
         """Turn sleep mode on with the last known duration."""
         minutes = self._last_minutes or self.DEFAULT_SLEEP_MINUTES
         support = getattr(self._thing.support_code, "SleepModeRemainingTime", "unsupported")
@@ -279,7 +279,7 @@ class JciHitachiACSleepModeSwitchEntity(JciHitachiEntity, SwitchEntity):
         self.put_queue(status_name="sleep_timer", status_value=minutes)
         self.update()
 
-    def turn_off(self):
+    def turn_off(self, **kwargs):
         """Cancel sleep mode."""
         _LOGGER.debug(f"Turn {self.name} off")
         self.put_queue(status_name="sleep_timer", status_value=0)
