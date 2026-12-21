@@ -105,7 +105,7 @@ class JciHitachiClimateEntity(JciHitachiEntity, ClimateEntity):
         self._supported_fan_modes = [fan_mode for i, fan_mode in enumerate(SUPPORT_FAN) if 2 ** i & self._thing.support_code.FanSpeed != 0]
         self._supported_hvac = [SUPPORT_HVAC[0]] + [hvac for i, hvac in enumerate(SUPPORT_HVAC[1:]) if 2 ** i & self._thing.support_code.Mode != 0]
         self._supported_presets = self.calculate_supported_presets()
-        self._prev_target = self._thing.support_code.min_temp
+        self._prev_target = None
 
     @property
     def supported_features(self):
@@ -129,19 +129,27 @@ class JciHitachiClimateEntity(JciHitachiEntity, ClimateEntity):
     def target_temperature(self):
         """Return the target temperature."""
         status = self.hass.data[DOMAIN][UPDATED_DATA].get(self._thing.name, None)
-        if status:
-            if status.target_temp == 65535:
-                if status.mode in ["fan", "auto"]:
-                    _LOGGER.debug(f"no target temp defined in {status.mode} mode, returning previous target: {self._prev_target}")
-                    return self._prev_target
-                if status.energy_save == "enabled":
-                    _LOGGER.debug(f"no target temp defined in eco mode, returning previous target: {self._prev_target}")
-                    return self._prev_target
-            else:
-                self._prev_target = status.target_temp
+        if not status:
+            return None
+        # Mode can update before the new setpoint. 65535 is not a temperature.
+        target = status.target_temp
+        if target == 65535:
+            return self._prev_target
+        if isinstance(target, bool) or not isinstance(target, (int, float)):
+            return None
+        low, high = self._target_limits(status)
+        if not low <= target <= high:
+            return None
+        self._prev_target = target
+        return target
 
-            return status.target_temp
-        return None
+    def _target_limits(self, status):
+        """Reported limits, else the device's support limits, else 16-32 °C."""
+        support = self._thing.support_code
+        for low, high in ((status.min_temp, status.max_temp), (support.min_temp, support.max_temp)):
+            if all(isinstance(v, (int, float)) and not isinstance(v, bool) and v != 65535 for v in (low, high)) and low <= high:
+                return low, high
+        return 16, 32
 
     @property
     def target_temperature_step(self):
